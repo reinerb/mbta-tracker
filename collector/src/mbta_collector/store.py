@@ -1,9 +1,17 @@
 from datetime import datetime
+from typing import Protocol
 
 import psycopg
 from psycopg.types.json import Jsonb
 
 from mbta_collector.schema import SCHEMA_QUERY
+
+
+class SnapshotStore(Protocol):
+    def ensure_schema(self) -> None: ...
+    def save_snapshot(
+        self, source: str, fetched_at: datetime, payload: object
+    ) -> bool: ...
 
 
 class PostgresSnapshotStore:
