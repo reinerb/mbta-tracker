@@ -1,7 +1,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from mbta_collector.errors import CollectorException
+from mbta_collector.errors import ConfigError
 
 
 @dataclass(frozen=True)
@@ -13,12 +13,6 @@ class Settings:
     mbta_api_key: str = field(repr=False)
     database_url: str = field(repr=False)
     poll_interval_seconds: int
-
-
-class ConfigError(CollectorException):
-    """
-    An exception raised if the environment variables are not valid.
-    """
 
 
 def _get_env(env: Mapping[str, str], name: str) -> str | None:
