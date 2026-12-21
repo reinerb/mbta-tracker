@@ -5,9 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 authors = [{ name = "ben", email = "ben@tidemarkstudio.dev" }]
 requires-python = ">=3.14"
-dependencies = [
-    "psycopg[binary]>=3.3.10",
-]
+dependencies = ["psycopg[binary]>=3.3.10"]
 
 [project.scripts]
 mbta-collector = "mbta_collector.cli:main"
@@ -34,3 +32,4 @@ strict = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "--strict-markers", "-ra"]
+markers = ["integration: needs a running Postgres (TEST_DATABASE_URL)"]

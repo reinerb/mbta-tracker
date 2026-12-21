@@ -1,0 +1,27 @@
+from datetime import datetime
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from mbta_collector.schema import SCHEMA_QUERY
+
+
+class PostgresSnapshotStore:
+    def __init__(self, conn: psycopg.Connection) -> None:
+        self._conn = conn
+
+    def ensure_schema(self) -> None:
+        self._conn.execute(SCHEMA_QUERY)
+
+    def save_snapshot(self, source: str, fetched_at: datetime, payload: object) -> bool:
+        result = self._conn.execute(
+            """
+                INSERT INTO raw_snapshots (source, fetched_at, payload)
+                VALUES (%s, %s, %s)
+                ON CONFLICT (source, fetched_at) DO NOTHING
+                RETURNING id
+            """,
+            (source, fetched_at, Jsonb(payload)),
+        ).fetchone()
+
+        return result is not None
