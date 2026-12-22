@@ -1,0 +1,4 @@
+services:
+  db:
+    volumes:
+      - ./dev/initdb:/docker-entrypoint-initdb.d:ro
