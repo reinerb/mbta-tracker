@@ -5,7 +5,11 @@ description = "Add your description here"
 readme = "README.md"
 authors = [{ name = "ben", email = "ben@tidemarkstudio.dev" }]
 requires-python = ">=3.14"
-dependencies = ["psycopg[binary]>=3.3.10"]
+dependencies = [
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.10",
+    "tzdata>=2026.6",
+]
 
 [project.scripts]
 mbta-collector = "mbta_collector.cli:main"
