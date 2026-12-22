@@ -1,11 +1,7 @@
 import pytest
 
 from mbta_collector.cli import run
-
-VALID_ENV = {
-    "MBTA_API_KEY": "asdfasdfasdf",
-    "DATABASE_URL": "postgresql://user:s3cret-pw@localhost:5432/mbta",
-}
+from tests.sample_data import VALID_ENV
 
 
 def test_run_with_valid_environment_exits_with_0(capsys: pytest.CaptureFixture[str]):

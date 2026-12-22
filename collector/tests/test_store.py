@@ -5,12 +5,9 @@ import psycopg
 import pytest
 
 from mbta_collector.store import PostgresSnapshotStore
+from tests.sample_data import FETCHED_AT, PAYLOAD, SOURCE
 
 pytestmark = pytest.mark.integration
-
-SOURCE = "attleboro-inbound"
-FETCHED_AT = datetime(2026, 12, 21, 12, 0, tzinfo=UTC)
-PAYLOAD = {"result": "Hello world"}
 
 
 def test_ensure_schema_creates_table(db_conn: psycopg.Connection) -> None:
