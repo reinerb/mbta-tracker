@@ -1,5 +1,7 @@
+from collections.abc import Mapping
 from datetime import datetime
 from enum import IntEnum
+from typing import Protocol
 from zoneinfo import ZoneInfo
 
 BOSTON_TZ = ZoneInfo("America/New_York")
@@ -52,3 +54,7 @@ def build_schedule_params(now: datetime, direction: Direction) -> dict[str, str]
         "include": "prediction",
         "sort": "arrival_time",
     }
+
+
+class MbtaClient(Protocol):
+    def fetch_schedules(self, params: Mapping[str, str]) -> object: ...
