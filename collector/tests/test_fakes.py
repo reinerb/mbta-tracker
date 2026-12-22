@@ -1,0 +1,88 @@
+from datetime import timedelta
+
+import pytest
+
+from mbta_collector.errors import StorageError
+from tests.fakes import FakeOpener, FakeSnapshotStore
+from tests.sample_data import FETCHED_AT, PAYLOAD, SOURCE, VALID_ENV
+
+DB_URL = VALID_ENV["DATABASE_URL"]
+
+
+def test_ensure_schema_is_recorded() -> None:
+    store = FakeSnapshotStore()
+
+    store.ensure_schema()
+
+    assert store.schema_ensured is True
+
+
+def test_new_snapshot_is_saved() -> None:
+    store = FakeSnapshotStore()
+
+    saved = store.save_snapshot(SOURCE, FETCHED_AT, PAYLOAD)
+
+    assert saved is True
+    assert store.snapshots == {(SOURCE, FETCHED_AT): PAYLOAD}
+
+
+def test_duplicate_key_is_saved_only_once() -> None:
+    store = FakeSnapshotStore()
+    store.save_snapshot(SOURCE, FETCHED_AT, PAYLOAD)
+
+    saved_again = store.save_snapshot(SOURCE, FETCHED_AT, {"different": "payload"})
+
+    assert saved_again is False
+    assert store.snapshots == {(SOURCE, FETCHED_AT): PAYLOAD}
+
+
+def test_duplicate_is_detected_even_with_an_empty_payload() -> None:
+    store = FakeSnapshotStore()
+    store.save_snapshot(SOURCE, FETCHED_AT, {})
+
+    saved_again = store.save_snapshot(SOURCE, FETCHED_AT, PAYLOAD)
+
+    assert saved_again is False
+    assert store.snapshots == {(SOURCE, FETCHED_AT): {}}
+
+
+def test_different_sources_and_times_are_different_snapshots() -> None:
+    store = FakeSnapshotStore()
+    later = FETCHED_AT + timedelta(minutes=1)
+
+    results = [
+        store.save_snapshot(SOURCE, FETCHED_AT, PAYLOAD),
+        store.save_snapshot("attleboro-outbound", FETCHED_AT, PAYLOAD),
+        store.save_snapshot(SOURCE, later, PAYLOAD),
+    ]
+
+    assert results == [True, True, True]
+    assert len(store.snapshots) == 3
+
+
+def test_opener_yields_the_store_it_was_given() -> None:
+    store = FakeSnapshotStore()
+    opener = FakeOpener(store)
+
+    with opener.open(DB_URL) as opened:
+        assert opened is store
+
+
+def test_opener_records_each_url() -> None:
+    opener = FakeOpener(FakeSnapshotStore())
+
+    with opener.open(DB_URL):
+        pass
+    with opener.open("postgresql://other"):
+        pass
+
+    assert opener.urls == [DB_URL, "postgresql://other"]
+
+
+def test_failing_opener_raises_its_error_and_still_records_the_url() -> None:
+    opener = FakeOpener(FakeSnapshotStore(), error=StorageError("Database error: down"))
+
+    with pytest.raises(StorageError, match="Database error: down"), opener.open(DB_URL):
+        pytest.fail("The body of the with block should never run")
+
+    assert opener.urls == [DB_URL]
