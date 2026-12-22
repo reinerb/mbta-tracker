@@ -1,9 +1,12 @@
+from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager, contextmanager
 from datetime import datetime
 from typing import Protocol
 
 import psycopg
 from psycopg.types.json import Jsonb
 
+from mbta_collector.errors import StorageError
 from mbta_collector.schema import SCHEMA_QUERY
 
 
@@ -12,6 +15,9 @@ class SnapshotStore(Protocol):
     def save_snapshot(
         self, source: str, fetched_at: datetime, payload: object
     ) -> bool: ...
+
+
+type StoreOpener = Callable[[str], AbstractContextManager[SnapshotStore]]
 
 
 class PostgresSnapshotStore:
@@ -33,3 +39,12 @@ class PostgresSnapshotStore:
         ).fetchone()
 
         return result is not None
+
+
+@contextmanager
+def open_postgres_store(db_url: str) -> Generator[SnapshotStore]:
+    try:
+        with psycopg.connect(db_url) as conn:
+            yield PostgresSnapshotStore(conn)
+    except psycopg.Error as exc:
+        raise StorageError(f"Database error: {exc}") from exc
