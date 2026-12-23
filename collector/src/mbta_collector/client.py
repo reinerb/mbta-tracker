@@ -1,12 +1,17 @@
 from collections.abc import Mapping
 from datetime import datetime
 from enum import IntEnum
-from typing import Protocol
+from typing import Protocol, cast
 from zoneinfo import ZoneInfo
+
+import httpx
+
+from mbta_collector.errors import FetchError
 
 BOSTON_TZ = ZoneInfo("America/New_York")
 STOP_ID = "place-NEC-1969"
 ROUTE_ID = "CR-Providence"
+BASE_API_URL = "https://api-v3.mbta.com"
 
 
 class Direction(IntEnum):
@@ -57,4 +62,43 @@ def build_schedule_params(now: datetime, direction: Direction) -> dict[str, str]
 
 
 class MbtaClient(Protocol):
+    """
+    A client for retrieving data for the MBTA collector.
+    """
+
     def fetch_schedules(self, params: Mapping[str, str]) -> object: ...
+
+
+class HttpMbtaClient:
+    """
+    The main
+    """
+
+    def __init__(self, http: httpx.Client, api_key: str) -> None:
+        self._http = http
+        self._api_key = api_key
+
+    def fetch_schedules(self, params: Mapping[str, str]) -> object:
+        try:
+            response = self._http.get(
+                "/schedules", params=params, headers={"x-api-key": self._api_key}
+            )
+            response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            raise FetchError(f"MBTA returned HTTP {exc.response.status_code}") from exc
+        except httpx.HTTPError as exc:
+            raise FetchError(f"MBTA request failed: {exc}") from exc
+
+        try:
+            body: object = response.json()
+        except ValueError as exc:
+            raise FetchError(f"Fetch error: {exc}") from exc
+
+        if not isinstance(body, dict):
+            raise FetchError("Fetch error: response body is not a dict")
+
+        document = cast(dict[str, object], body)
+        if not isinstance(document.get("data"), list):
+            raise FetchError("Fetch error: response is not of the expected shape")
+
+        return document
