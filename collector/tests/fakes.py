@@ -3,7 +3,6 @@ from contextlib import contextmanager
 from datetime import datetime
 
 from mbta_collector.errors import StorageError
-from tests.sample_data import FETCHED_AT
 
 
 class FakeSnapshotStore:
