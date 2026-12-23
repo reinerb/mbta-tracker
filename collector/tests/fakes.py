@@ -55,3 +55,15 @@ class FakeMbtaClient:
             raise FetchError(f"Fake fetch failure for direction {direction_id}")
 
         return self.responses[direction_id]
+
+
+class FakeClientOpener:
+    def __init__(self, client: FakeMbtaClient) -> None:
+        self.client = client
+        self.api_keys: list[str] = []
+
+    @contextmanager
+    def open(self, api_key: str) -> Generator[FakeMbtaClient]:
+        self.api_keys.append(api_key)
+
+        yield self.client

@@ -1,4 +1,5 @@
-from collections.abc import Mapping
+from collections.abc import Callable, Generator, Mapping
+from contextlib import AbstractContextManager, contextmanager
 from datetime import datetime
 from enum import IntEnum
 from typing import Protocol, cast
@@ -71,7 +72,7 @@ class MbtaClient(Protocol):
 
 class HttpMbtaClient:
     """
-    The main
+    The main HTTP client for connecting to the MBTA API.
     """
 
     def __init__(self, http: httpx.Client, api_key: str) -> None:
@@ -102,3 +103,12 @@ class HttpMbtaClient:
             raise FetchError("Fetch error: response is not of the expected shape")
 
         return document
+
+
+type ClientOpener = Callable[[str], AbstractContextManager[MbtaClient]]
+
+
+@contextmanager
+def open_mbta_client(api_key: str) -> Generator[MbtaClient]:
+    with httpx.Client(base_url=BASE_API_URL, timeout=10) as http:
+        yield HttpMbtaClient(http, api_key)
