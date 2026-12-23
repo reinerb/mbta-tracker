@@ -1,8 +1,8 @@
-from collections.abc import Generator
+from collections.abc import Collection, Generator, Mapping
 from contextlib import contextmanager
 from datetime import datetime
 
-from mbta_collector.errors import StorageError
+from mbta_collector.errors import FetchError, StorageError
 
 
 class FakeSnapshotStore:
@@ -37,3 +37,21 @@ class FakeOpener:
             raise self.error
 
         yield self.store
+
+
+class FakeMbtaClient:
+    def __init__(
+        self, responses: Mapping[str, object], fail_for: Collection[str] = ()
+    ) -> None:
+        self.responses = dict(responses)
+        self.fail_for = set(fail_for)
+        self.requests: list[dict[str, str]] = []
+
+    def fetch_schedules(self, params: Mapping[str, str]) -> object:
+        self.requests.append(dict(params))
+        direction_id = params["filter[direction_id]"]
+
+        if direction_id in self.fail_for:
+            raise FetchError(f"Fake fetch failure for direction {direction_id}")
+
+        return self.responses[direction_id]

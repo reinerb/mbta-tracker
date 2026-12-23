@@ -2,8 +2,8 @@ from datetime import timedelta
 
 import pytest
 
-from mbta_collector.errors import StorageError
-from tests.fakes import FakeOpener, FakeSnapshotStore
+from mbta_collector.errors import FetchError, StorageError
+from tests.fakes import FakeMbtaClient, FakeOpener, FakeSnapshotStore
 from tests.sample_data import FETCHED_AT, PAYLOAD, SOURCE, VALID_ENV
 
 DB_URL = VALID_ENV["DATABASE_URL"]
@@ -86,3 +86,26 @@ def test_failing_opener_raises_its_error_and_still_records_the_url() -> None:
         pytest.fail("The body of the with block should never run")
 
     assert opener.urls == [DB_URL]
+
+
+def test_fake_client_answers_by_direction_and_records_requests() -> None:
+    client = FakeMbtaClient({"1": {"data": ["in"]}, "0": {"data": ["out"]}})
+
+    inbound = client.fetch_schedules({"filter[direction_id]": "1"})
+    outbound = client.fetch_schedules({"filter[direction_id]": "0"})
+
+    assert inbound == {"data": ["in"]}
+    assert outbound == {"data": ["out"]}
+    assert client.requests == [
+        {"filter[direction_id]": "1"},
+        {"filter[direction_id]": "0"},
+    ]
+
+
+def test_fake_client_raises_fetch_error_for_failing_directions() -> None:
+    client = FakeMbtaClient({"1": {"data": []}}, fail_for={"1"})
+
+    with pytest.raises(FetchError):
+        client.fetch_schedules({"filter[direction_id]": "1"})
+
+    assert client.requests == [{"filter[direction_id]": "1"}]
