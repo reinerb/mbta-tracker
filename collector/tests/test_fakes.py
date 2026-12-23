@@ -114,3 +114,18 @@ def test_fake_client_raises_fetch_error_for_failing_directions() -> None:
         client.fetch_schedules({"filter[direction_id]": "1"})
 
     assert client.requests == [{"filter[direction_id]": "1"}]
+
+
+def test_failing_opener_can_fail_only_on_chosen_calls() -> None:
+    opener = FakeStoreOpener(
+        FakeSnapshotStore(), error=StorageError("Database error: down"), fail_on={2}
+    )
+
+    with opener.open(DB_URL):
+        pass
+    with pytest.raises(StorageError), opener.open(DB_URL):
+        pytest.fail("The second call should fail before the body runs")
+    with opener.open(DB_URL):
+        pass
+
+    assert len(opener.urls) == 3

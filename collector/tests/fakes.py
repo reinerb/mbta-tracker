@@ -23,17 +23,22 @@ class FakeSnapshotStore:
 
 class FakeStoreOpener:
     def __init__(
-        self, store: FakeSnapshotStore, error: StorageError | None = None
+        self,
+        store: FakeSnapshotStore,
+        error: StorageError | None = None,
+        fail_on: Collection[int] = (),
     ) -> None:
         self.store = store
         self.error = error
+        self.fail_on = set(fail_on)
         self.urls: list[str] = []
 
     @contextmanager
     def open(self, db_url: str) -> Generator[FakeSnapshotStore]:
         self.urls.append(db_url)
+        call_number = len(self.urls)
 
-        if self.error is not None:
+        if self.error is not None and (not self.fail_on or call_number in self.fail_on):
             raise self.error
 
         yield self.store
