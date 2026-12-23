@@ -21,7 +21,7 @@ class FakeSnapshotStore:
         return True
 
 
-class FakeOpener:
+class FakeStoreOpener:
     def __init__(
         self, store: FakeSnapshotStore, error: StorageError | None = None
     ) -> None:

@@ -3,7 +3,7 @@ from datetime import timedelta
 import pytest
 
 from mbta_collector.errors import FetchError, StorageError
-from tests.fakes import FakeMbtaClient, FakeOpener, FakeSnapshotStore
+from tests.fakes import FakeMbtaClient, FakeSnapshotStore, FakeStoreOpener
 from tests.sample_data import FETCHED_AT, PAYLOAD, SOURCE, VALID_ENV
 
 DB_URL = VALID_ENV["DATABASE_URL"]
@@ -62,30 +62,35 @@ def test_different_sources_and_times_are_different_snapshots() -> None:
 
 def test_opener_yields_the_store_it_was_given() -> None:
     store = FakeSnapshotStore()
-    opener = FakeOpener(store)
+    store_opener = FakeStoreOpener(store)
 
-    with opener.open(DB_URL) as opened:
+    with store_opener.open(DB_URL) as opened:
         assert opened is store
 
 
 def test_opener_records_each_url() -> None:
-    opener = FakeOpener(FakeSnapshotStore())
+    store_opener = FakeStoreOpener(FakeSnapshotStore())
 
-    with opener.open(DB_URL):
+    with store_opener.open(DB_URL):
         pass
-    with opener.open("postgresql://other"):
+    with store_opener.open("postgresql://other"):
         pass
 
-    assert opener.urls == [DB_URL, "postgresql://other"]
+    assert store_opener.urls == [DB_URL, "postgresql://other"]
 
 
 def test_failing_opener_raises_its_error_and_still_records_the_url() -> None:
-    opener = FakeOpener(FakeSnapshotStore(), error=StorageError("Database error: down"))
+    store_opener = FakeStoreOpener(
+        FakeSnapshotStore(), error=StorageError("Database error: down")
+    )
 
-    with pytest.raises(StorageError, match="Database error: down"), opener.open(DB_URL):
+    with (
+        pytest.raises(StorageError, match="Database error: down"),
+        store_opener.open(DB_URL),
+    ):
         pytest.fail("The body of the with block should never run")
 
-    assert opener.urls == [DB_URL]
+    assert store_opener.urls == [DB_URL]
 
 
 def test_fake_client_answers_by_direction_and_records_requests() -> None:
