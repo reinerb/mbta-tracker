@@ -49,6 +49,7 @@ buttons = keypad.Keys(button_pins, value_when_pressed=False)
 
 
 def show(direction):
+    title.text = title_for(direction)
     trains = next_trains(load_trains(direction), NOW)
     for row, text in zip(row_labels, rows_for(trains)):
         row.text = text
