@@ -1,17 +1,28 @@
 import json
 import time
 
+import adafruit_connection_manager  # pyright: ignore[reportMissingImports]
+import adafruit_ntp  # pyright: ignore[reportMissingImports]
 import board
 import displayio
 import keypad
 import terminalio
+import wifi
 from adafruit_display_text import label  # pyright: ignore[reportMissingImports]
 from epaperdisplay import EPaperDisplay
 
+from clock import format_timestamp, utc_offset_hours
 from trains import next_trains, parse_trains
 from views import invert_direction, rows_for, title_for
 
-NOW = "2026-12-22T17:00:00-05:00"
+pool = adafruit_connection_manager.get_radio_socketpool(wifi.radio)
+ntp = adafruit_ntp.NTP(pool, cache_seconds=3600)
+
+
+def current_time() -> str:
+    utc_seconds = ntp.utc_ns // 1_000_000_000
+    offset = utc_offset_hours(time.localtime(utc_seconds))
+    return format_timestamp(time.localtime(utc_seconds + offset * 3600), offset)
 
 
 def load_trains(direction: int) -> list:
@@ -50,7 +61,7 @@ buttons = keypad.Keys(button_pins, value_when_pressed=False)
 
 def show(direction):
     title.text = title_for(direction)
-    trains = next_trains(load_trains(direction), NOW)
+    trains = next_trains(load_trains(direction), current_time())
     for row, text in zip(row_labels, rows_for(trains)):
         row.text = text
 
@@ -61,6 +72,8 @@ time.sleep(display.time_to_refresh)
 display.refresh()
 
 shown_direction = direction
+
+print(current_time())
 
 while True:
     event = buttons.events.get()
