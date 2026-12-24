@@ -1,6 +1,7 @@
 import pytest
 
-from views import format_time, invert_direction, title_for
+from trains import Train
+from views import format_row, format_time, invert_direction, title_for
 
 
 def test_invert_direction():
@@ -41,3 +42,40 @@ def test_title_for_invalid_direction_raises_value_error(direction):
 )
 def test_format_time(timestamp, expected):
     assert format_time(timestamp) == expected
+
+
+@pytest.mark.parametrize(
+    ("train", "expected"),
+    [
+        (
+            Train(
+                scheduled="2026-12-22T12:30:07-05:00", estimated=None, cancelled=False
+            ),
+            "12:30",
+        ),
+        (
+            Train(
+                scheduled="2026-12-22T12:30:07-05:00",
+                estimated="2026-12-22T12:30:07-05:00",
+                cancelled=False,
+            ),
+            "12:30 On time",
+        ),
+        (
+            Train(
+                scheduled="2026-12-22T12:30:07-05:00",
+                estimated="2026-12-22T12:45:07-05:00",
+                cancelled=False,
+            ),
+            "12:30 now 12:45",
+        ),
+        (
+            Train(
+                scheduled="2026-12-22T12:30:07-05:00", estimated=None, cancelled=True
+            ),
+            "12:30 Cancelled",
+        ),
+    ],
+)
+def test_format_row(train, expected) -> None:
+    assert format_row(train) == expected

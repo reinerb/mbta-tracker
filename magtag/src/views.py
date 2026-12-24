@@ -1,3 +1,6 @@
+from trains import Train
+
+
 def invert_direction(direction: int) -> int:
     if direction not in (0, 1):
         raise ValueError("Direction must be 0 or 1")
@@ -15,3 +18,18 @@ def title_for(direction: int) -> str:
 def format_time(timestamp: str) -> str:
     hour = int(timestamp[11:13]) % 12 or 12
     return f"{hour}:{timestamp[14:16]}"
+
+
+def format_row(train: Train) -> str:
+    if train.cancelled:
+        return f"{format_time(train.scheduled)} Cancelled"
+
+    if train.estimated is not None and format_time(train.estimated) == format_time(
+        train.scheduled
+    ):
+        return f"{format_time(train.scheduled)} On time"
+
+    if train.estimated is not None:
+        return f"{format_time(train.scheduled)} now {format_time(train.estimated)}"
+
+    return f"{format_time(train.scheduled)}"
