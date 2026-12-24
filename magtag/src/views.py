@@ -10,3 +10,8 @@ def title_for(direction: int) -> str:
         raise ValueError("Direction must be 0 or 1")
 
     return "Outbound" if direction == 0 else "Inbound"
+
+
+def format_time(timestamp: str) -> str:
+    hour = int(timestamp[11:13]) % 12 or 12
+    return f"{hour}:{timestamp[14:16]}"

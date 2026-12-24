@@ -1,6 +1,6 @@
 import pytest
 
-from views import invert_direction, title_for
+from views import format_time, invert_direction, title_for
 
 
 def test_invert_direction():
@@ -28,3 +28,16 @@ def test_inverting_invalid_direction_raises_value_error(direction):
 def test_title_for_invalid_direction_raises_value_error(direction):
     with pytest.raises(ValueError):
         title_for(direction)
+
+
+@pytest.mark.parametrize(
+    ("timestamp, expected"),
+    [
+        ("2026-12-22T12:30:07-05:00", "12:30"),
+        ("2026-12-22T09:07:07-05:00", "9:07"),
+        ("2026-12-22T00:05:07-05:00", "12:05"),
+        ("2026-12-22T17:24:07-05:00", "5:24"),
+    ],
+)
+def test_format_time(timestamp, expected):
+    assert format_time(timestamp) == expected
