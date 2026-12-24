@@ -33,3 +33,8 @@ def format_row(train: Train) -> str:
         return f"{format_time(train.scheduled)} now {format_time(train.estimated)}"
 
     return f"{format_time(train.scheduled)}"
+
+
+def rows_for(trains: list[Train], count: int = 3) -> list[str]:
+    rows = [format_row(train) for train in trains[:count]] or ["No trains"]
+    return rows + [""] * (count - len(rows))

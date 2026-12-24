@@ -9,7 +9,7 @@ from adafruit_display_text import label  # pyright: ignore[reportMissingImports]
 from epaperdisplay import EPaperDisplay
 
 from trains import next_trains, parse_trains
-from views import format_row, invert_direction, title_for
+from views import invert_direction, rows_for, title_for
 
 NOW = "2026-12-22T17:00:00-05:00"
 
@@ -50,18 +50,8 @@ buttons = keypad.Keys(button_pins, value_when_pressed=False)
 
 def show(direction):
     trains = next_trains(load_trains(direction), NOW)
-    title.text = title_for(direction)
-
-    if len(trains) == 0:
-        row_labels[0].text = "No trains"
-        row_labels[1].text = ""
-        row_labels[2].text = ""
-    else:
-        for index, row in enumerate(row_labels):
-            if index >= len(trains):
-                row.text = ""
-            else:
-                row.text = format_row(trains[index])
+    for row, text in zip(row_labels, rows_for(trains)):
+        row.text = text
 
 
 show(direction)

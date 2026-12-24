@@ -1,7 +1,11 @@
 import pytest
 
 from trains import Train
-from views import format_row, format_time, invert_direction, title_for
+from views import format_row, format_time, invert_direction, rows_for, title_for
+
+
+def train_at(time: str) -> Train:
+    return Train(f"2026-12-22T{time}:00-05:00", None, False)
 
 
 def test_invert_direction():
@@ -79,3 +83,28 @@ def test_format_time(timestamp, expected):
 )
 def test_format_row(train, expected) -> None:
     assert format_row(train) == expected
+
+
+@pytest.mark.parametrize(
+    ("trains", "expected"),
+    [
+        ([], ["No trains", "", ""]),
+        ([train_at("17:24")], ["5:24", "", ""]),
+        (
+            [train_at("17:24"), train_at("17:50"), train_at("18:24")],
+            ["5:24", "5:50", "6:24"],
+        ),
+        (
+            [
+                train_at("17:24"),
+                train_at("17:50"),
+                train_at("18:24"),
+                train_at("19:24"),
+            ],
+            ["5:24", "5:50", "6:24"],
+        ),
+    ],
+    ids=["none", "fewer than count", "exactly count", "more than count"],
+)
+def test_rows_for(trains, expected):
+    assert rows_for(trains) == expected
