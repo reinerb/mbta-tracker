@@ -4,6 +4,10 @@ class Train:
         self.estimated = estimated
         self.cancelled = cancelled
 
+    @property
+    def due(self) -> str:
+        return self.estimated if self.estimated is not None else self.scheduled
+
 
 def parse_trains(response: dict) -> list[Train]:
     trains = []
