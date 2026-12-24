@@ -1,5 +1,9 @@
 {
   "cSpell.words": [
     "mbta"
-  ]
+  ],
+  "python.analysis.extraPaths": ["magtag/src"],
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportMissingModuleSource": "none"
+  }
 }
