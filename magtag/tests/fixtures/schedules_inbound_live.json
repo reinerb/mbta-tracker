@@ -1,0 +1,136 @@
+{
+    "data": [
+        {
+            "attributes": {
+                "arrival_time": "2026-12-22T17:24:00-05:00",
+                "departure_time": "2026-12-22T17:24:00-05:00",
+                "direction_id": 1,
+                "drop_off_type": 0,
+                "pickup_type": 0,
+                "stop_headsign": null,
+                "stop_sequence": 50,
+                "timepoint": true
+            },
+            "id": "schedule-FBTieJobPhase3A-887857-6032-NEC-1969-04-50",
+            "relationships": {
+                "added_routes": {
+                    "data": []
+                },
+                "prediction": {
+                    "data": {
+                        "id": "prediction-FBTieJobPhase3A-887857-6032-NEC-1969-04-50-CR-Providence",
+                        "type": "prediction"
+                    }
+                },
+                "route": {
+                    "data": {
+                        "id": "CR-Providence",
+                        "type": "route"
+                    }
+                },
+                "stop": {
+                    "data": {
+                        "id": "NEC-1969-04",
+                        "type": "stop"
+                    }
+                },
+                "trip": {
+                    "data": {
+                        "id": "FBTieJobPhase3A-887857-6032",
+                        "type": "trip"
+                    }
+                }
+            },
+            "type": "schedule"
+        },
+        {
+            "attributes": {
+                "arrival_time": "2026-12-22T18:24:00-05:00",
+                "departure_time": "2026-12-22T18:24:00-05:00",
+                "direction_id": 1,
+                "drop_off_type": 0,
+                "pickup_type": 0,
+                "stop_headsign": null,
+                "stop_sequence": 20,
+                "timepoint": true
+            },
+            "id": "schedule-FBTieJobPhase3A-887827-6034-NEC-1969-04-20",
+            "relationships": {
+                "added_routes": {
+                    "data": []
+                },
+                "prediction": {
+                    "data": null
+                },
+                "route": {
+                    "data": {
+                        "id": "CR-Providence",
+                        "type": "route"
+                    }
+                },
+                "stop": {
+                    "data": {
+                        "id": "NEC-1969-04",
+                        "type": "stop"
+                    }
+                },
+                "trip": {
+                    "data": {
+                        "id": "FBTieJobPhase3A-887827-6034",
+                        "type": "trip"
+                    }
+                }
+            },
+            "type": "schedule"
+        }
+    ],
+    "included": [
+        {
+            "attributes": {
+                "arrival_time": "2026-12-22T17:24:07-05:00",
+                "arrival_uncertainty": null,
+                "departure_time": "2026-12-22T17:24:57-05:00",
+                "departure_uncertainty": null,
+                "direction_id": 1,
+                "last_trip": false,
+                "revenue": "REVENUE",
+                "schedule_relationship": null,
+                "status": null,
+                "stop_sequence": 50,
+                "trip_headsign": null,
+                "update_type": null
+            },
+            "id": "prediction-FBTieJobPhase3A-887857-6032-NEC-1969-04-50-CR-Providence",
+            "relationships": {
+                "route": {
+                    "data": {
+                        "id": "CR-Providence",
+                        "type": "route"
+                    }
+                },
+                "stop": {
+                    "data": {
+                        "id": "NEC-1969-04",
+                        "type": "stop"
+                    }
+                },
+                "trip": {
+                    "data": {
+                        "id": "FBTieJobPhase3A-887857-6032",
+                        "type": "trip"
+                    }
+                },
+                "vehicle": {
+                    "data": {
+                        "id": "1863",
+                        "type": "vehicle"
+                    }
+                }
+            },
+            "type": "prediction"
+        }
+    ],
+    "jsonapi": {
+        "version": "1.0"
+    }
+}
