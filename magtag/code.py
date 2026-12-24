@@ -28,6 +28,8 @@ display.root_group = screen
 time.sleep(display.time_to_refresh)
 display.refresh()
 
+shown_direction = direction
+
 button_pins = (board.BUTTON_A, board.BUTTON_B, board.BUTTON_C, board.BUTTON_D)
 buttons = keypad.Keys(button_pins, value_when_pressed=False)
 
@@ -35,5 +37,14 @@ while True:
     event = buttons.events.get()
     if event and event.pressed and event.key_number == 0:
         direction = invert_direction(direction)
+
+    if (
+        direction != shown_direction
+        and display.time_to_refresh == 0
+        and not display.busy
+    ):
         title.text = title_for(direction)
         display.refresh()
+        shown_direction = direction
+
+    time.sleep(0.1)
