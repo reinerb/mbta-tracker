@@ -1,4 +1,3 @@
-import json
 import os
 import time
 
@@ -72,34 +71,54 @@ button_pins = (board.BUTTON_A, board.BUTTON_B, board.BUTTON_C, board.BUTTON_D)
 buttons = keypad.Keys(button_pins, value_when_pressed=False)
 
 
-def show(direction):
+def fetch_rows(direction: int) -> list:
+    if not wifi.radio.connected:
+        wifi.radio.connect(
+            os.getenv("CIRCUITPY_WIFI_SSD"), os.getenv("CIRCUITPY_WIFI_PASSWORD")
+        )
+
     now = current_time()
+    return rows_for(next_trains(load_trains(direction, now), now))
+
+
+def draw(direction: int, rows: list) -> None:
     title.text = title_for(direction)
-    trains = next_trains(load_trains(direction, now), now)
-    for row, text in zip(row_labels, rows_for(trains)):
-        row.text = text
+    for label_, text in zip(row_labels, rows):
+        label_.text = text
+    display.refresh()
 
 
-show(direction)
+CHECK_NS = 120 * 1_000_000_000
 
-time.sleep(display.time_to_refresh)
-display.refresh()
-
-shown_direction = direction
-
+wanted: tuple[int, list[str]] | None = None
+shown: tuple[int, list[str]] | None = None
+next_check = 0
+failures = 0
 
 while True:
     event = buttons.events.get()
     if event and event.pressed and event.key_number == 0:
         direction = invert_direction(direction)
+        next_check = 0
+
+    if len(buttons.events) == 0 and time.monotonic_ns() >= next_check:
+        try:
+            wanted = (direction, fetch_rows(direction))
+            failures = 0
+        except Exception as error:  # noqa: BLE001 - any failure means try again later
+            print("Update failed:", repr(error))
+            failures += 1
+            if wanted is None or wanted[0] != direction or failures >= 3:
+                wanted = (direction, ["No connection", "", ""])
+        next_check = time.monotonic_ns() + CHECK_NS
 
     if (
-        direction != shown_direction
+        wanted is not None
+        and wanted != shown
         and display.time_to_refresh == 0
         and not display.busy
     ):
-        show(direction)
-        display.refresh()
-        shown_direction = direction
+        draw(*wanted)
+        shown = wanted
 
     time.sleep(0.1)
