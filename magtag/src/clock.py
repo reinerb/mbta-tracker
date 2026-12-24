@@ -19,3 +19,9 @@ def utc_offset_hours(utc: time.struct_time) -> int:
         return -5 if now >= (_first_sunday(utc), 6) else -4
 
     return -5
+
+
+def format_timestamp(local: time.struct_time, offset_hours: int) -> str:
+    date = f"{local.tm_year}-{local.tm_mon:02d}-{local.tm_mday:02d}"
+    clock = f"{local.tm_hour:02d}:{local.tm_min:02d}:{local.tm_sec:02d}"
+    return f"{date}T{clock}-{-offset_hours:02d}:00"
