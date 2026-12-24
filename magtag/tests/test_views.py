@@ -18,6 +18,12 @@ def test_inverting_direction_changes_title():
 
 
 @pytest.mark.parametrize("direction", [2, -1])
-def test_invalid_direction_raises_value_error(direction):
+def test_inverting_invalid_direction_raises_value_error(direction):
     with pytest.raises(ValueError):
         invert_direction(direction)
+
+
+@pytest.mark.parametrize("direction", [2, -1])
+def test_title_for_invalid_direction_raises_value_error(direction):
+    with pytest.raises(ValueError):
+        title_for(direction)
