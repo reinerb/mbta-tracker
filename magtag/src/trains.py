@@ -34,3 +34,8 @@ def parse_trains(response: dict) -> list[Train]:
         trains.append(Train(scheduled, estimated, cancelled))
 
     return trains
+
+
+def next_trains(trains: list[Train], now: str, limit: int = 3) -> list[Train]:
+    upcoming_trains = [train for train in trains if train.due >= now]
+    return sorted(upcoming_trains, key=lambda train: train.due)[:limit]

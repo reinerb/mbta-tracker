@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from trains import parse_trains
+from trains import Train, next_trains, parse_trains
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
@@ -82,3 +82,66 @@ def test_cancelled_train(relationship):
 
     assert train.cancelled is True
     assert train.estimated is None
+
+
+def test_empty_list_returns_empty_next_trains() -> None:
+    next_trains_list = next_trains([], "2026-12-22T17:30:00-05:00")
+
+    assert next_trains_list == []
+
+
+def test_next_trains_respects_limit() -> None:
+    response = load_fixtures("schedules_outbound_live.json")
+    trains = parse_trains(response)
+
+    next_trains_list = next_trains(trains, "2026-12-22T17:30:00-05:00", limit=1)
+
+    assert len(next_trains_list) == 1
+
+
+def test_next_trains_returns_correct_upcoming_trains() -> None:
+    response = load_fixtures("schedules_outbound_live.json")
+    trains = parse_trains(response)
+
+    next_trains_list = next_trains(trains, "2026-12-22T17:00:00-05:00")
+
+    assert len(next_trains_list) == 3
+    assert next_trains_list[0].due == "2026-12-22T17:02:00-05:00"
+    assert next_trains_list[1].due == "2026-12-22T17:35:16-05:00"
+    assert next_trains_list[2].due == "2026-12-22T18:28:00-05:00"
+
+
+def test_next_trains_respects_predictions():
+    response = load_fixtures("schedules_outbound_live.json")
+    trains = parse_trains(response)
+
+    next_trains_list = next_trains(trains, "2026-12-22T17:34:30-05:00")
+
+    assert len(next_trains_list) == 2
+    assert next_trains_list[0].due == "2026-12-22T17:35:16-05:00"
+    assert next_trains_list[1].due == "2026-12-22T18:28:00-05:00"
+
+
+def test_late_train_sorts_after_on_time_train():
+    trains = [
+        Train("2026-12-22T17:24:00-05:00", "2026-12-22T18:30:00-05:00", False),
+        Train("2026-12-22T17:50:00-05:00", None, False),
+    ]
+
+    next_trains_list = next_trains(trains, "2026-12-22T17:00:00-05:00")
+
+    assert next_trains_list[0].due == "2026-12-22T17:50:00-05:00"
+    assert next_trains_list[1].due == "2026-12-22T18:30:00-05:00"
+
+
+def test_next_trains_keeps_cancelled_train():
+    trains = [
+        Train("2026-12-22T17:24:00-05:00", None, True),
+        Train("2026-12-22T17:50:00-05:00", None, False),
+    ]
+
+    next_trains_list = next_trains(trains, "2026-12-22T17:00:00-05:00")
+
+    assert len(next_trains_list) == 2
+    assert next_trains_list[0].cancelled is True
+    assert next_trains_list[1].cancelled is False
