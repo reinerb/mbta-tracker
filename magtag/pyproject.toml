@@ -12,3 +12,6 @@ dev = ["circuitpython-stubs>=11.0.1", "pytest>=9.2.0", "ruff>=0.17.8"]
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "--strict-markers", "-ra"]
+
+[tool.ruff]
+src = ["src"]

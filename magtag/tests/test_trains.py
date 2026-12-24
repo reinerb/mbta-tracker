@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from trains import parse_trains
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"

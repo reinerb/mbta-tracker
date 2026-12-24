@@ -6,6 +6,7 @@ import keypad
 import terminalio
 from adafruit_display_text import label  # pyright: ignore[reportMissingImports]
 from epaperdisplay import EPaperDisplay
+
 from views import invert_direction, title_for
 
 display: EPaperDisplay = board.DISPLAY  # pyright: ignore[reportAttributeAccessIssue]

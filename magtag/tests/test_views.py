@@ -1,4 +1,5 @@
 import pytest
+
 from views import invert_direction, title_for
 
 
