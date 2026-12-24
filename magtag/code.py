@@ -1,8 +1,10 @@
 import json
+import os
 import time
 
 import adafruit_connection_manager  # pyright: ignore[reportMissingImports]
 import adafruit_ntp  # pyright: ignore[reportMissingImports]
+import adafruit_requests  # pyright: ignore[reportMissingImports]
 import board
 import displayio
 import keypad
@@ -12,6 +14,7 @@ from adafruit_display_text import label  # pyright: ignore[reportMissingImports]
 from epaperdisplay import EPaperDisplay
 
 from clock import format_timestamp, utc_offset_hours
+from mbta import build_url
 from trains import next_trains, parse_trains
 from views import invert_direction, rows_for, title_for
 
@@ -25,9 +28,19 @@ def current_time() -> str:
     return format_timestamp(time.localtime(utc_seconds + offset * 3600), offset)
 
 
-def load_trains(direction: int) -> list:
-    with open(f"/sample_{direction}.json") as f:
-        return parse_trains(json.load(f))
+session = adafruit_requests.Session(
+    pool, adafruit_connection_manager.get_radio_ssl_context(wifi.radio)
+)
+
+
+def load_trains(direction: int, now: str) -> list:
+    headers = {"x-api-key": os.getenv("MBTA_API_KEY")}
+    with session.get(
+        build_url(now, direction), headers=headers, timeout=10
+    ) as response:
+        if response.status_code != 200:
+            raise RuntimeError(f"MBTA returned {response.status_code}")
+        return parse_trains(response.json())
 
 
 display: EPaperDisplay = board.DISPLAY  # pyright: ignore[reportAttributeAccessIssue]
@@ -60,8 +73,9 @@ buttons = keypad.Keys(button_pins, value_when_pressed=False)
 
 
 def show(direction):
+    now = current_time()
     title.text = title_for(direction)
-    trains = next_trains(load_trains(direction), current_time())
+    trains = next_trains(load_trains(direction, now), now)
     for row, text in zip(row_labels, rows_for(trains)):
         row.text = text
 
@@ -73,7 +87,6 @@ display.refresh()
 
 shown_direction = direction
 
-print(current_time())
 
 while True:
     event = buttons.events.get()
